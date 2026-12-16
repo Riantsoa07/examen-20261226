@@ -33,7 +33,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 |---|---|---|---|---|
 | 1. Conception et base de données |E1 | 09:45|10:15 | oui|
 | 2. Requêtes SQL : activité et bénéfices |E2|09:50 | 10:20|oui |
-| 3. Pannes et disponibilité | E1| | | |
+| 3. Pannes et disponibilité | E1|10:35 |10:56 |oui |
 | 4. Salaire et pourcentages modifiables |E2 | | | |
 | 5. Application web (3 pages) |E1 et E2 | | | |
 | Bonus : interventions les plus rentables | E2| | | |
@@ -152,7 +152,86 @@ ORDER BY tracteur_id;
 
 Résultat obtenu (copie du tableau ou capture) :
 
-```
+
+```01/12/2026
+
+Tracteur : TRACT-001
+Chauffeur : Jean
+Hectares : 5.5
+Recette : 250000 Ar
+Gasoil : 50000 Ar
+Bénéfice tracteur : 200000 Ar
+Bénéfice journalier : 490000 Ar
+
+Tracteur : TRACT-002
+Chauffeur : Paul
+Hectares : 1.5
+Recette : 180000 Ar
+Gasoil : 40000 Ar
+Bénéfice tracteur : 140000 Ar
+Bénéfice journalier : 490000 Ar
+
+Tracteur : TRACT-003
+Chauffeur : Marie
+Hectares : 4
+Recette : 200000 Ar
+Gasoil : 50000 Ar
+Bénéfice tracteur : 150000 Ar
+Bénéfice journalier : 490000 Ar
+
+
+02/12/2026
+
+Tracteur : TRACT-001
+Chauffeur : Paul
+Hectares : 5.5
+Recette : 250000 Ar
+Gasoil : 50000 Ar
+Bénéfice tracteur : 200000 Ar
+Bénéfice journalier : 470000 Ar
+
+Tracteur : TRACT-002
+Chauffeur : Jean
+Hectares : 1.5
+Recette : 160000 Ar
+Gasoil : 35000 Ar
+Bénéfice tracteur : 125000 Ar
+Bénéfice journalier : 470000 Ar
+
+Tracteur : TRACT-003
+Chauffeur : Marie
+Hectares : 4
+Recette : 190000 Ar
+Gasoil : 45000 Ar
+Bénéfice tracteur : 145000 Ar
+Bénéfice journalier : 470000 Ar
+
+
+03/12/2026
+
+Tracteur : TRACT-001
+Chauffeur : Marie
+Hectares : 5.5
+Recette : 250000 Ar
+Gasoil : 45000 Ar
+Bénéfice tracteur : 205000 Ar
+Bénéfice journalier : 495000 Ar
+
+Tracteur : TRACT-002
+Chauffeur : Paul
+Hectares : 1.5
+Recette : 170000 Ar
+Gasoil : 40000 Ar
+Bénéfice tracteur : 130000 Ar
+Bénéfice journalier : 495000 Ar
+
+Tracteur : TRACT-003
+Chauffeur : Jean
+Hectares : 4
+Recette : 210000 Ar
+Gasoil : 50000 Ar
+Bénéfice tracteur : 160000 Ar
+Bénéfice journalier : 495000 Ar
 
 ```
 
@@ -177,6 +256,20 @@ ORDER BY t.id;
 Résultat obtenu :
 
 ```text
+TRACT-001
+Total recette : 750000 Ar
+Total gasoil : 145000 Ar
+Total bénéfice : 605000 Ar
+
+TRACT-002
+Total recette : 510000 Ar
+Total gasoil : 115000 Ar
+Total bénéfice : 395000 Ar
+
+TRACT-003
+Total recette : 600000 Ar
+Total gasoil : 145000 Ar
+Total bénéfice : 455000 Ar
 
 ```
 
@@ -199,7 +292,25 @@ ORDER BY jour;
 Résultat obtenu :
 
 ```text
+01/12/2026
 
+Total recette : 630000 Ar
+Total gasoil : 140000 Ar
+Total bénéfice : 490000 Ar
+
+
+02/12/2026
+
+Total recette : 600000 Ar
+Total gasoil : 130000 Ar
+Total bénéfice : 470000 Ar
+
+
+03/12/2026
+
+Total recette : 630000 Ar
+Total gasoil : 135000 Ar
+Total bénéfice : 495000 Ar
 ```
 
 ---
@@ -229,22 +340,79 @@ Dates testées (au moins une date avec panne, une date sans panne, une date en l
 Règle appliquée : 20 % si recette journalière ≥ recette minimum, 6 % sinon.
 
 ```sql
+SELECT
+    i.tracteur_id,
+    i.chauffeur_id,
+    date(i.date_heure_debut) AS date_jour,
+    SUM(i.recette) AS recette_journaliere,
+    t.recette_minimum,
+    CASE
+        WHEN SUM(i.recette) >= t.recette_minimum THEN 20
+        ELSE 6
+    END AS pourcentage,
+    SUM(i.recette) *
+    CASE
+        WHEN SUM(i.recette) >= t.recette_minimum THEN 20
+        ELSE 6
+    END / 100 AS salaire
+FROM intervention i
+JOIN tracteur t ON t.id = i.tracteur_id
+GROUP BY
+    i.tracteur_id,
+    i.chauffeur_id,
+    date(i.date_heure_debut),
+    t.recette_minimum
+ORDER BY date_jour, i.tracteur_id;
 
 ```
 
 Résultat obtenu :
 
 ```text
+Résultat calculé manuellement à partir des données initiales
+du fichier database/init.php pour le 01/12/2026.
+
+Chauffeur Jean :
+  Tracteur : TRACT-001
+  Recette journalière : 250 000 Ar
+  Recette minimum : 100 000 Ar
+  Pourcentage : 20 %
+  Salaire : 50 000 Ar
+
+Chauffeur Paul :
+  Tracteur : TRACT-002
+  Recette journalière : 180 000 Ar
+  Recette minimum : 120 000 Ar
+  Pourcentage : 20 %
+  Salaire : 36 000 Ar
+
+Chauffeur Marie :
+  Tracteur : TRACT-003
+  Recette journalière : 200 000 Ar
+  Recette minimum : 90 000 Ar
+  Pourcentage : 20 %
+  Salaire : 40 000 Ar
+
 
 ```
 
 ### Modification des pourcentages
 
-Méthode choisie pour conserver les anciens salaires corrects (historique, date d'effet, autre) :
+Méthode choisie pour conserver les anciens salaires corrects (historique, date d'effet, autre) : J'utilise une table parametre_salaire avec une colonne date_effet pour conserver l'historique des pourcentages.
+
+Lorsqu'on modifie les pourcentages, une nouvelle ligne est ajoutée dans cette table sans supprimer les anciennes valeurs. Pour calculer un salaire, le système utilise les pourcentages correspondant à la date du salaire.
+
+Les salaires calculés sont enregistrés dans salaire_journalier avec le pourcentage appliqué et le montant du salaire. Ainsi, les anciennes valeurs restent inchangées après une modification.
 
 Schéma de la table des pourcentages :
 
 ```sql
+CREATE TABLE parametre_salaire (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    taux_bas REAL NOT NULL,
+    taux_haut REAL NOT NULL,
+    date_effet DATE NOT NULL
+);
 
 ```
 
@@ -252,8 +420,8 @@ Test réalisé (avant et après modification) :
 
 | Chauffeur | Jour | Salaire avant modification | Salaire après modification | Identique pour les anciens jours |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+|Jean |01/12/2026 | 50 000 Ar| 50 000 Ar|Oui |
+| Paul|01/12/2026 |36 000 Ar | 36 000 Ar| Oui|
 
 ---
 
