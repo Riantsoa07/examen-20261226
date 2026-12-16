@@ -32,7 +32,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
 | 1. Conception et base de données |E1 | 09:45|10:15 | oui|
-| 2. Requêtes SQL : activité et bénéfices |E2| | | |
+| 2. Requêtes SQL : activité et bénéfices |E2|09:50 | 10:20|oui |
 | 3. Pannes et disponibilité | E1| | | |
 | 4. Salaire et pourcentages modifiables |E2 | | | |
 | 5. Application web (3 pages) |E1 et E2 | | | |
@@ -43,9 +43,9 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Heure | Auteur | Message du commit | Étape concernée |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| |E1 | | Etape1|
+| | E2| Ajout donne| Etape2|
+| |E1 et E2 | |Etape3 |
 
 ---
 
@@ -119,12 +119,40 @@ Jeu de données : nombre de tracteurs, de chauffeurs, d'interventions, de jours 
 ### Demande 1 – Liste par jour des tracteurs et du chauffeur (hectares, recette, gasoil)
 
 ```sql
+SELECT
+    date_jour,
+    tracteur_id,
+    chauffeur_id,
+    hectares,
+    recette,
+    gasoil,
+    benefice_tracteur,
+    SUM(benefice_tracteur) OVER (
+        PARTITION BY date_jour
+    ) AS benefice_jour
+FROM (
+    SELECT
+        date(i.date_heure_debut) AS date_jour,
+        t.id AS tracteur_id,
+        c.id AS chauffeur_id,
+        SUM(p.surface_hectares) AS hectares,
+        SUM(i.recette) AS recette,
+        SUM(i.gasoil) AS gasoil,
+        SUM(i.recette) - SUM(i.gasoil) AS benefice_tracteur
+    FROM intervention i
+    JOIN tracteur t ON i.tracteur_id = t.id
+    JOIN chauffeur c ON i.chauffeur_id = c.id
+    JOIN parcelle p ON i.parcelle_id = p.id
+    WHERE date(i.date_heure_debut) = ?
+    GROUP BY date(i.date_heure_debut), t.id, c.id
+)
+ORDER BY tracteur_id;
 
 ```
 
 Résultat obtenu (copie du tableau ou capture) :
 
-```text
+```
 
 ```
 
@@ -133,7 +161,17 @@ Difficultés rencontrées :
 ### Demande 2 – Total du bénéfice par tracteur
 
 ```sql
-
+SELECT
+    t.id,
+    t.immatriculation,
+    SUM(i.recette) AS total_recette,
+    SUM(i.gasoil) AS total_gasoil,
+    SUM(i.recette - i.gasoil) AS total_benefice
+FROM tracteur t
+JOIN intervention i
+    ON t.id = i.tracteur_id
+GROUP BY t.id, t.immatriculation
+ORDER BY t.id;
 ```
 
 Résultat obtenu :
@@ -147,6 +185,14 @@ Vérification manuelle d'au moins un total (calcul à la main) :
 ### Demande 3 – Total du bénéfice par jour
 
 ```sql
+SELECT
+    DATE(i.date_heure_debut) AS jour,
+    SUM(i.recette) AS total_recette,
+    SUM(i.gasoil) AS total_gasoil,
+    SUM(i.recette - i.gasoil) AS total_benefice
+FROM intervention i
+GROUP BY DATE(i.date_heure_debut)
+ORDER BY jour;
 
 ```
 
