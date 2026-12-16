@@ -34,10 +34,10 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | 1. Conception et base de données |E1 | 09:45|10:15 | oui|
 | 2. Requêtes SQL : activité et bénéfices |E2|09:50 | 10:20|oui |
 | 3. Pannes et disponibilité | E1|10:35 |10:56 |oui |
-| 4. Salaire et pourcentages modifiables |E2 | | | |
-| 5. Application web (3 pages) |E1 et E2 | | | |
+| 4. Salaire et pourcentages modifiables |E2 |10:35 | 1056|oui |
+| 5. Application web (3 pages) |E1 et E2 | 10:40| 11:30| oui|
 | Bonus : interventions les plus rentables | E2| | | |
-| Bonus : taux de pannes mensuel | E1| | | |
+| Bonus : taux de pannes mensuel | E1|11:35 |12:10 |oui |
 
 ### Commits principaux
 
