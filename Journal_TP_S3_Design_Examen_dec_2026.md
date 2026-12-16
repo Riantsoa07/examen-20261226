@@ -323,12 +323,21 @@ Dates testées (au moins une date avec panne, une date sans panne, une date en l
 
 | Date testée | Tracteurs attendus | Tracteurs obtenus | Conforme |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| 2026-04-02 | TRACT-001, TRACT-002, TRACT-003 | TRACT-001, TRACT-002, TRACT-003 | Oui |
+| 2026-04-04 | TRACT-001, TRACT-002, TRACT-003 | TRACT-001, TRACT-002, TRACT-003 | Oui |
+| 2026-12-04 | TRACT-001, TRACT-002 | À tester | En attente |
 
 ```sql
-
+SELECT *
+FROM tracteur t
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM panne p
+    WHERE p.tracteur_id = t.id
+      AND p.date_debut <= ?
+      AND (p.date_fin IS NULL OR p.date_fin >= ?)
+)
+ORDER BY t.id;
 ```
 
 ---
