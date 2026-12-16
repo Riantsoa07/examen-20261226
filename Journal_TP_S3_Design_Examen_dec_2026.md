@@ -31,7 +31,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
-| 1. Conception et base de données |E1 | 09:45| | |
+| 1. Conception et base de données |E1 | 09:45|10:15 | oui|
 | 2. Requêtes SQL : activité et bénéfices | | | | |
 | 3. Pannes et disponibilité | | | | |
 | 4. Salaire et pourcentages modifiables | | | | |
@@ -55,28 +55,47 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Table | Rôle | Colonnes principales |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| `tracteur` | Informations sur les tracteurs et recette minimum journalière | `id`, `immatriculation`, `modele`, `recette_minimum` |
+| `chauffeur` | Informations sur les chauffeurs | `id`, `nom`, `prenom` |
+| `parcelle` | Informations sur les parcelles travaillées | `id`, `nom`, `client`, `surface_hectares` |
+| `intervention` | Travail effectué sur une parcelle par un chauffeur avec un tracteur | `id`, `tracteur_id`, `chauffeur_id`, `parcelle_id`, `date_heure_debut`, `date_heure_fin`, `recette`, `gasoil` |
+| `panne` | Période d'indisponibilité d'un tracteur | `id`, `tracteur_id`, `date_debut`, `date_fin` |
+| `parametre_salaire` | Historique des taux de salaire et de leur date d'effet | `id`, `taux_bas`, `taux_haut`, `date_effet` |
+| `salaire_journalier` | Salaire calculé et conservé pour un chauffeur et un jour | `id`, `chauffeur_id`, `tracteur_id`, `date_jour`, `recette_journaliere`, `pourcentage_applique`, `montant_salaire` |
+
 
 ### 3.2 Schéma (MCD ou MLD)
 
 Coller ici le schéma (image ou texte) :
 
 ```text
+TRACTEUR (id, immatriculation, modele, recette_minimum)
+CHAUFFEUR (id, nom, prenom)
+PARCELLE (id, nom, client, surface_hectares)
+INTERVENTION (id, tracteur_id, chauffeur_id, parcelle_id,
+             date_heure_debut, date_heure_fin, recette, gasoil)
+PANNE (id, tracteur_id, date_debut, date_fin)
+PARAMETRE_SALAIRE (id, taux_bas, taux_haut, date_effet)
+SALAIRE_JOURNALIER (id, chauffeur_id, tracteur_id, date_jour,
+                    recette_journaliere, pourcentage_applique, montant_salaire)
 
+Relations :
+- Un tracteur possède plusieurs interventions et plusieurs pannes.
+- Un chauffeur réalise plusieurs interventions.
+- Une parcelle peut recevoir plusieurs interventions.
+- Une ligne de salaire journalier concerne un chauffeur, un tracteur et une date.
 ```
 
 ### 3.3 Choix de conception à justifier
 
 - Où est enregistré le couple chauffeur et tracteur pour une journée ?
-  Réponse :
+  Réponse : Dans la table `intervention`, avec `chauffeur_id`, `tracteur_id` et les dates/heures de l'intervention. Des règles de contrôle doivent empêcher qu'un autre couple chauffeur/tracteur soit utilisé le même jour.
 - Comment est modélisée la panne (période avec date de début et date de fin) ?
-  Réponse :
+  Réponse : Dans la table `panne`, avec `date_debut` et `date_fin`, reliée au tracteur par `tracteur_id`.
 - Où est stocké le montant de recette minimum par tracteur ?
-  Réponse :
+  Réponse : Dans la colonne `recette_minimum` de la table `tracteur`.
 - Où sont stockés les pourcentages de salaire (6 % et 20 %) ?
-  Réponse :
+  Réponse : Dans la table `parametre_salaire`, avec une `date_effet` pour conserver l'historique des taux.
 
 ### 3.4 Script de création et données de test
 
@@ -84,6 +103,11 @@ Fichiers du dépôt : `sql/` (indiquer les noms)
 
 ```sql
 -- Coller ici les instructions principales (CREATE TABLE)
+Tables prévues :
+racteur, chauffeur, parcelle, intervention,
+panne, parametre_salaire, salaire_journalier.
+Les instructions CREATE TABLE seront copiées ici après validation
+du script init.php exécuté avec succès.
 ```
 
 Jeu de données : nombre de tracteurs, de chauffeurs, d'interventions, de jours couverts.
