@@ -440,27 +440,28 @@ Test réalisé (avant et après modification) :
 
 | Élément | Fichier ou dossier |
 |---|---|
-| Fichier de routes | |
-| Contrôleurs | |
-| Modèles ou accès base de données | |
-| Vues | |
-| Configuration de la base | |
+| Fichier de routes | `app/config/routes.php` |
+| Contrôleurs | `app/Controllers/InterventionSaisieController.php`, `app/Controllers/InterventionController.php`, `app/Controllers/SalaireController.php` |
+| Modèles ou accès base de données | `app/Models/InterventionSaisieModel.php`, `app/Models/InterventionModel.php`, `app/Models/SalaireModel.php` |
+| Vues | `app/views/intervention_saisie.php`, `app/views/liste.php`, `app/views/salaire.php` |
+| Configuration de la base | `app/config/config.php` ; base SQLite : `database/app.sqlite` |
+
 
 ### 7.2 Pages réalisées
 
 | Page | Route | Contrôleur et méthode | Réalisée (oui, non, partielle) | Responsable |
 |---|---|---|---|---|
-| Saisie d'une intervention | | | | |
-| Liste par jour avec filtre sur la date | | | | |
-| Salaire journalier et modification des pourcentages | | | | |
+| Saisie d'une intervention | `GET /intervention` et `POST /intervention/ajouter` | `InterventionSaisieController::index()` et `InterventionSaisieController::ajouter()` | Oui | À compléter |
+| Liste par jour avec filtre sur la date | `GET /liste` | `InterventionController::listeJour()` | Partielle : test de la nouvelle intervention à confirmer | À compléter |
+| Salaire journalier et modification des pourcentages | `GET /salaires` et `POST /salaires/pourcentages` | `SalaireController::index()` et `SalaireController::modifierPourcentages()` | Oui | À compléter |
 
 ### 7.3 Captures d'écran
 
 Ajouter les images dans le dossier `captures/` du dépôt et les référencer :
 
-- Saisie d'une intervention : `![saisie](captures/saisie.png)`
-- Liste par jour : `![liste](captures/liste.png)`
-- Salaire : `![salaire](captures/salaire.png)`
+- Saisie d'une intervention : ![saisie](captures/intervention.png)
+- Liste par jour : ![liste](captures/liste.png)
+- Salaire : ![salaire](captures/salaires.png)
 
 ### 7.4 Fonctionnalités non terminées ou limites connues
 
