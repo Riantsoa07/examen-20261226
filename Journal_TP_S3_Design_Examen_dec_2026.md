@@ -11,7 +11,7 @@
 |---|---|
 | Promotion | DSP6|
 | Groupe (numéro ou nom) |ETU4891, ETU4911 |
-| Lien du dépôt Git |https://github.com/Riantsoa07/examen-20261226 |
+| Lien du dépôt Git | https://github.com/Riantsoa07/etu4911-4891.git|
 | SGBD choisi (MySQL ou PostgreSQL) |Mysql |
 | Heure de début du TP |09:45 |
 | Heure de fin du TP | |
