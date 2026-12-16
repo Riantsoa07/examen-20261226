@@ -481,7 +481,44 @@ Ajouter les images dans le dossier `captures/` du dépôt et les référencer :
 ### Taux de pannes par mois (en pourcentage, 22 jours de travail par mois)
 
 ```sql
+WITH RECURSIVE jours_panne AS (
+    SELECT
+        tracteur_id,
+        date(date_debut) AS jour,
+        date(COALESCE(date_fin, date('now'))) AS fin
+    FROM panne
 
+    UNION ALL
+
+    SELECT
+        tracteur_id,
+        date(jour, '+1 day'),
+        fin
+    FROM jours_panne
+    WHERE jour < fin
+),
+
+jours_ouvrables AS (
+    SELECT DISTINCT
+        tracteur_id,
+        jour
+    FROM jours_panne
+    WHERE strftime('%w', jour) NOT IN ('0', '6')
+)
+
+SELECT
+    t.id AS tracteur_id,
+    t.immatriculation AS tracteur,
+    strftime('%Y-%m', j.jour) AS mois,
+    COUNT(*) AS nombre_jours_panne,
+    ROUND(COUNT(*) * 100.0 / 22, 2) AS taux_panne
+FROM jours_ouvrables j
+JOIN tracteur t ON t.id = j.tracteur_id
+GROUP BY
+    t.id,
+    t.immatriculation,
+    strftime('%Y-%m', j.jour)
+ORDER BY mois, t.id;
 ```
 
 ---
